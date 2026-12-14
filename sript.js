@@ -1,11 +1,11 @@
 
-const CHAVES = {
+const SENHAS = {
   admin: "admin@1234",
   professor: "professor@2026",
   aluno: "alunos1234"
 };
 
-const ler = (chave) =>
+const ler = chave =>
   JSON.parse(localStorage.getItem(chave) || "[]");
 
 const salvar = (chave, dados) =>
@@ -13,16 +13,15 @@ const salvar = (chave, dados) =>
 
 let usuarioAtual = null;
 
-// Conta inicial do SUPER ADMIN
+// Conta exclusiva do SUPER ADMIN
 function prepararAdmin() {
   const usuarios = ler("usuarios");
 
   if (!usuarios.some(u => u.perfil === "admin")) {
     usuarios.push({
+      id: "super-admin",
       nome: "SUPER ADMIN",
-      email: "admin@escola.com",
       perfil: "admin",
-      senhaIndividual: null,
       aprovado: true
     });
 
@@ -44,63 +43,86 @@ function voltarLogin() {
 
 function solicitarCadastro() {
   const nome = document.getElementById("nomeCadastro").value.trim();
-  const email = document.getElementById("emailCadastro").value.trim().toLowerCase();
   const perfil = document.getElementById("perfilCadastro").value;
   const senha = document.getElementById("senhaCadastro").value;
 
-  if (!nome || !email || senha.length < 6) {
-    return mensagemCadastro("Preencha tudo. A senha individual precisa ter pelo menos 6 caracteres.");
+  if (!nome || senha.length < 6) {
+    return mostrarMensagemCadastro(
+      "Informe seu nome e crie uma senha com pelo menos 6 caracteres."
+    );
   }
 
   const usuarios = ler("usuarios");
   const pedidos = ler("pedidos");
 
-  const existe = [...usuarios, ...pedidos]
-    .some(u => u.email === email);
+  const existe = [...usuarios, ...pedidos].some(
+    u => u.nome.toLowerCase() === nome.toLowerCase()
+  );
 
   if (existe) {
-    return mensagemCadastro("Este e-mail já foi cadastrado ou solicitado.");
+    return mostrarMensagemCadastro("Este nome já está cadastrado.");
   }
 
   pedidos.push({
     id: crypto.randomUUID(),
     nome,
-    email,
     perfil,
     senhaIndividual: senha
   });
 
   salvar("pedidos", pedidos);
-  mensagemCadastro("Solicitação enviada! Aguarde a aprovação do SUPER ADMIN.");
+
+  mostrarMensagemCadastro(
+    "Solicitação enviada! Aguarde a aprovação do SUPER ADMIN."
+  );
 }
 
-function mensagemCadastro(texto) {
+function mostrarMensagemCadastro(texto) {
   document.getElementById("mensagemCadastro").textContent = texto;
 }
 
 function entrar() {
   const perfil = document.getElementById("perfil").value;
-  const email = document.getElementById("email").value.trim().toLowerCase();
   const senha = document.getElementById("senha").value;
-
   const mensagem = document.getElementById("mensagem");
 
-  if (senha !== CHAVES[perfil]) {
-    mensagem.textContent = "Código de acesso incorreto.";
+  if (senha !== SENHAS[perfil]) {
+    mensagem.textContent = "Senha incorreta!";
+    return;
+  }
+
+  if (perfil === "admin") {
+    usuarioAtual = {
+      nome: "SUPER ADMIN",
+      perfil: "admin"
+    };
+
+    abrirPainel();
     return;
   }
 
   const usuarios = ler("usuarios");
-  const usuario = usuarios.find(u =>
-    u.email === email &&
-    u.perfil === perfil &&
-    u.aprovado
+
+  const aprovados = usuarios.filter(u =>
+    u.perfil === perfil && u.aprovado
+  );
+
+  if (aprovados.length === 0) {
+    mensagem.textContent =
+      "Nenhuma conta aprovada para este perfil.";
+    return;
+  }
+
+  // A senha individual identifica o usuário aprovado.
+  // Nesta demonstração, ela também é solicitada no cadastro.
+  const senhaIndividual = prompt("Digite sua senha individual:");
+
+  const usuario = aprovados.find(u =>
+    u.senhaIndividual === senhaIndividual
   );
 
   if (!usuario) {
-    mensagem.textContent = perfil === "admin"
-      ? "E-mail do SUPER ADMIN incorreto."
-      : "Conta não encontrada ou ainda não aprovada.";
+    mensagem.textContent = "Senha individual incorreta.";
     return;
   }
 
@@ -116,53 +138,75 @@ function abrirPainel() {
   document.getElementById("nomeUsuario").textContent =
     "Bem-vindo(a), " + usuarioAtual.nome;
 
-  const admin = usuarioAtual.perfil === "admin";
-  const professor = usuarioAtual.perfil === "professor";
-  const aluno = usuarioAtual.perfil === "aluno";
+  const perfil = usuarioAtual.perfil;
 
   document.getElementById("tituloPainel").textContent =
-    admin ? "Painel SUPER ADMIN" :
-    professor ? "Painel dos Professores" : "Painel do Aluno";
+    perfil === "admin" ? "Painel SUPER ADMIN" :
+    perfil === "professor" ? "Painel dos Professores" :
+    "Painel do Aluno";
 
-  document.getElementById("areaAdmin").classList.toggle("hidden", !admin);
-  document.getElementById("areaProfessor").classList.toggle("hidden", !professor);
-  document.getElementById("areaAluno").classList.toggle("hidden", !aluno);
+  document.getElementById("areaAdmin").classList.toggle(
+    "hidden", perfil !== "admin"
+  );
 
-  if (admin) atualizarAdmin();
-  if (professor) atualizarProfessor();
-  if (aluno) atualizarAluno();
+  document.getElementById("areaProfessor").classList.toggle(
+    "hidden", perfil !== "professor"
+  );
+
+  document.getElementById("areaAluno").classList.toggle(
+    "hidden", perfil !== "aluno"
+  );
+
+  if (perfil === "admin") atualizarAdmin();
+  if (perfil === "professor") atualizarProfessor();
+  if (perfil === "aluno") atualizarAluno();
 }
 
 function atualizarAdmin() {
   const pedidos = ler("pedidos");
   const usuarios = ler("usuarios");
 
-  document.getElementById("solicitacoes").innerHTML = pedidos.length
-    ? pedidos.map(p => `
+  document.getElementById("solicitacoes").innerHTML =
+    pedidos.length ? pedidos.map(p => `
       <div class="item">
         <strong>${escapar(p.nome)}</strong>
-        <p>${escapar(p.email)} • ${escapar(p.perfil)}</p>
-        <button class="approve" onclick="aprovar('${p.id}')">Aprovar</button>
-        <button class="reject" onclick="rejeitar('${p.id}')">Rejeitar</button>
+        <p>${escapar(p.perfil)}</p>
+        <button class="approve" onclick="aprovar('${p.id}')">
+          APROVAR
+        </button>
+        <button class="reject" onclick="rejeitar('${p.id}')">
+          REJEITAR
+        </button>
       </div>
-    `).join("")
-    : "<p>Nenhuma solicitação pendente.</p>";
+    `).join("") : "<p>Nenhuma solicitação pendente.</p>";
 
-  document.getElementById("usuarios").innerHTML = usuarios.map(u => `
-    <div class="item">
-      <strong>${escapar(u.nome)}</strong>
-      <p>${escapar(u.email)} • ${escapar(u.perfil)}</p>
-    </div>
-  `).join("");
+  document.getElementById("usuarios").innerHTML =
+    usuarios.map(u => `
+      <div class="item">
+        <strong>${escapar(u.nome)}</strong>
+        <p>${escapar(u.perfil)}</p>
+      </div>
+    `).join("");
+
+  document.getElementById("conteudosAdmin").innerHTML =
+    ler("conteudos").map(c => `
+      <div class="item">
+        <strong>${escapar(c.titulo)}</strong>
+        <p>${escapar(c.tipo)} • ${escapar(c.professor)}</p>
+      </div>
+    `).join("") || "<p>Nenhum conteúdo publicado.</p>";
 }
 
 function aprovar(id) {
+  if (usuarioAtual?.perfil !== "admin") return;
+
   const pedidos = ler("pedidos");
   const pedido = pedidos.find(p => p.id === id);
 
-  if (!pedido || usuarioAtual?.perfil !== "admin") return;
+  if (!pedido) return;
 
   const usuarios = ler("usuarios");
+
   usuarios.push({
     ...pedido,
     aprovado: true
@@ -170,6 +214,7 @@ function aprovar(id) {
 
   salvar("usuarios", usuarios);
   salvar("pedidos", pedidos.filter(p => p.id !== id));
+
   atualizarAdmin();
 }
 
@@ -185,7 +230,8 @@ function publicar() {
 
   const titulo = document.getElementById("tituloConteudo").value.trim();
   const tipo = document.getElementById("tipoConteudo").value;
-  const descricao = document.getElementById("descricaoConteudo").value.trim();
+  const descricao =
+    document.getElementById("descricaoConteudo").value.trim();
 
   if (!titulo || !descricao) {
     alert("Preencha o título e a descrição.");
@@ -209,48 +255,48 @@ function publicar() {
   document.getElementById("descricaoConteudo").value = "";
 
   atualizarProfessor();
-  alert("Conteúdo publicado!");
+  alert("Conteúdo publicado com sucesso!");
 }
 
 function atualizarProfessor() {
   const conteudos = ler("conteudos");
 
   document.getElementById("conteudosProfessor").innerHTML =
-    conteudos.length ? conteudos.map(c => `
-      <div class="item">
-        <strong>${escapar(c.titulo)}</strong>
-        <p>${escapar(c.tipo)} • ${escapar(c.data)}</p>
-        <p>${escapar(c.descricao)}</p>
-        <small>Publicado por ${escapar(c.professor)}</small>
-      </div>
-    `).join("") : "<p>Nenhum conteúdo publicado.</p>";
-}
-
-function atualizarAluno() {
-  const conteudos = ler("conteudos");
-
-  document.getElementById("conteudosAluno").innerHTML =
-    conteudos.length ? conteudos.map(c => `
+    conteudos.map(c => `
       <div class="item">
         <strong>${escapar(c.titulo)}</strong>
         <p>${escapar(c.tipo)} • ${escapar(c.data)}</p>
         <p>${escapar(c.descricao)}</p>
         <small>Professor: ${escapar(c.professor)}</small>
       </div>
-    `).join("") : "<p>Ainda não há conteúdos publicados.</p>";
+    `).join("") || "<p>Nenhum conteúdo publicado.</p>";
+}
+
+function atualizarAluno() {
+  const conteudos = ler("conteudos");
+
+  document.getElementById("conteudosAluno").innerHTML =
+    conteudos.map(c => `
+      <div class="item">
+        <strong>${escapar(c.titulo)}</strong>
+        <p>${escapar(c.tipo)} • ${escapar(c.data)}</p>
+        <p>${escapar(c.descricao)}</p>
+        <small>Professor: ${escapar(c.professor)}</small>
+      </div>
+    `).join("") || "<p>Nenhum conteúdo disponível.</p>";
 
   document.getElementById("minhasNotas").innerHTML =
-    "<p>Seu boletim aparecerá aqui quando as notas forem disponibilizadas.</p>";
+    "<p>Suas notas aparecerão aqui quando forem lançadas.</p>";
 }
 
 function escapar(valor) {
-  return String(valor).replace(/[&<>"']/g, caractere => ({
+  return String(valor).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[caractere]);
+  })[c]);
 }
 
 function sair() {
@@ -258,7 +304,7 @@ function sair() {
 
   document.getElementById("painel").classList.add("hidden");
   document.getElementById("login").classList.remove("hidden");
-  document.getElementById("email").value = "";
+
   document.getElementById("senha").value = "";
   document.getElementById("mensagem").textContent = "";
 }
