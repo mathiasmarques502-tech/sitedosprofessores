@@ -5,17 +5,19 @@ const SENHAS = {
   aluno: "alunos1234"
 };
 
-const ler = chave =>
-  JSON.parse(localStorage.getItem(chave) || "[]");
+function ler(chave) {
+  return JSON.parse(localStorage.getItem(chave) || "[]");
+}
 
-const salvar = (chave, dados) =>
+function salvar(chave, dados) {
   localStorage.setItem(chave, JSON.stringify(dados));
+}
 
 let usuarioAtual = null;
 
-// Conta exclusiva do SUPER ADMIN
+// Criar SUPER ADMIN automaticamente
 function prepararAdmin() {
-  const usuarios = ler("usuarios");
+  let usuarios = ler("usuarios");
 
   if (!usuarios.some(u => u.perfil === "admin")) {
     usuarios.push({
@@ -44,12 +46,10 @@ function voltarLogin() {
 function solicitarCadastro() {
   const nome = document.getElementById("nomeCadastro").value.trim();
   const perfil = document.getElementById("perfilCadastro").value;
-  const senha = document.getElementById("senhaCadastro").value;
 
-  if (!nome || senha.length < 6) {
-    return mostrarMensagemCadastro(
-      "Informe seu nome e crie uma senha com pelo menos 6 caracteres."
-    );
+  if (!nome) {
+    alert("Digite seu nome!");
+    return;
   }
 
   const usuarios = ler("usuarios");
@@ -60,25 +60,23 @@ function solicitarCadastro() {
   );
 
   if (existe) {
-    return mostrarMensagemCadastro("Este nome já está cadastrado.");
+    alert("Esse nome já está cadastrado ou aguardando aprovação.");
+    return;
   }
 
   pedidos.push({
-    id: crypto.randomUUID(),
+    id: Date.now().toString(),
     nome,
     perfil,
-    senhaIndividual: senha
+    aprovado: false
   });
 
   salvar("pedidos", pedidos);
 
-  mostrarMensagemCadastro(
-    "Solicitação enviada! Aguarde a aprovação do SUPER ADMIN."
-  );
-}
+  document.getElementById("mensagemCadastro").textContent =
+    "Solicitação enviada! Aguarde a aprovação do SUPER ADMIN.";
 
-function mostrarMensagemCadastro(texto) {
-  document.getElementById("mensagemCadastro").textContent = texto;
+  document.getElementById("nomeCadastro").value = "";
 }
 
 function entrar() {
@@ -86,11 +84,14 @@ function entrar() {
   const senha = document.getElementById("senha").value;
   const mensagem = document.getElementById("mensagem");
 
+  mensagem.textContent = "";
+
   if (senha !== SENHAS[perfil]) {
-    mensagem.textContent = "Senha incorreta!";
+    mensagem.textContent = "❌ Senha incorreta!";
     return;
   }
 
+  // Entrada do SUPER ADMIN
   if (perfil === "admin") {
     usuarioAtual = {
       nome: "SUPER ADMIN",
@@ -101,28 +102,25 @@ function entrar() {
     return;
   }
 
-  const usuarios = ler("usuarios");
+  // Identificação de professor ou aluno pelo nome
+  const nome = prompt("Digite seu nome completo:");
 
-  const aprovados = usuarios.filter(u =>
-    u.perfil === perfil && u.aprovado
-  );
-
-  if (aprovados.length === 0) {
-    mensagem.textContent =
-      "Nenhuma conta aprovada para este perfil.";
+  if (!nome || !nome.trim()) {
+    mensagem.textContent = "Você precisa informar seu nome.";
     return;
   }
 
-  // A senha individual identifica o usuário aprovado.
-  // Nesta demonstração, ela também é solicitada no cadastro.
-  const senhaIndividual = prompt("Digite sua senha individual:");
+  const usuarios = ler("usuarios");
 
-  const usuario = aprovados.find(u =>
-    u.senhaIndividual === senhaIndividual
+  const usuario = usuarios.find(u =>
+    u.nome.toLowerCase() === nome.trim().toLowerCase() &&
+    u.perfil === perfil &&
+    u.aprovado === true
   );
 
   if (!usuario) {
-    mensagem.textContent = "Senha individual incorreta.";
+    mensagem.textContent =
+      "❌ Cadastro não encontrado ou ainda não aprovado.";
     return;
   }
 
@@ -167,7 +165,7 @@ function atualizarAdmin() {
   const usuarios = ler("usuarios");
 
   document.getElementById("solicitacoes").innerHTML =
-    pedidos.length ? pedidos.map(p => `
+    pedidos.map(p => `
       <div class="item">
         <strong>${escapar(p.nome)}</strong>
         <p>${escapar(p.perfil)}</p>
@@ -178,7 +176,7 @@ function atualizarAdmin() {
           REJEITAR
         </button>
       </div>
-    `).join("") : "<p>Nenhuma solicitação pendente.</p>";
+    `).join("") || "<p>Nenhuma solicitação pendente.</p>";
 
   document.getElementById("usuarios").innerHTML =
     usuarios.map(u => `
@@ -221,12 +219,17 @@ function aprovar(id) {
 function rejeitar(id) {
   if (usuarioAtual?.perfil !== "admin") return;
 
-  salvar("pedidos", ler("pedidos").filter(p => p.id !== id));
+  salvar(
+    "pedidos",
+    ler("pedidos").filter(p => p.id !== id)
+  );
+
   atualizarAdmin();
 }
 
 function publicar() {
-  if (usuarioAtual?.perfil !== "professor") return;
+  if (!usuarioAtual ||
+      !["professor", "admin"].includes(usuarioAtual.perfil)) return;
 
   const titulo = document.getElementById("tituloConteudo").value.trim();
   const tipo = document.getElementById("tipoConteudo").value;
@@ -241,7 +244,7 @@ function publicar() {
   const conteudos = ler("conteudos");
 
   conteudos.unshift({
-    id: crypto.randomUUID(),
+    id: Date.now().toString(),
     titulo,
     tipo,
     descricao,
