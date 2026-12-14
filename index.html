@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escola Virtual</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🎓 Escola Virtual</h1>
+    <p>Uma escola conectada ao conhecimento.</p>
+  </header>
+
+  <main>
+    <section id="login" class="card">
+      <h2>Entrar na plataforma</h2>
+      <label>Seu perfil</label>
+      <select id="perfil">
+        <option value="aluno">Aluno</option>
+        <option value="professor">Professor</option>
+        <option value="admin">SUPER ADMIN</option>
+      </select>
+
+      <label>E-mail</label>
+      <input id="email" type="email" placeholder="seu@email.com">
+
+      <label>Senha de acesso</label>
+      <input id="senha" type="password" placeholder="Digite sua senha">
+
+      <button onclick="entrar()">Entrar</button>
+      <button class="secondary" onclick="mostrarCadastro()">Solicitar cadastro</button>
+      <p id="mensagem"></p>
+    </section>
+
+    <section id="cadastro" class="card hidden">
+      <h2>Solicitar cadastro</h2>
+      <input id="nomeCadastro" placeholder="Nome completo">
+      <input id="emailCadastro" type="email" placeholder="E-mail">
+      <select id="perfilCadastro">
+        <option value="aluno">Aluno</option>
+        <option value="professor">Professor</option>
+      </select>
+      <input id="senhaCadastro" type="password" placeholder="Crie uma senha individual">
+      <button onclick="solicitarCadastro()">Enviar solicitação</button>
+      <button class="secondary" onclick="voltarLogin()">Voltar</button>
+      <p id="mensagemCadastro"></p>
+    </section>
+
+    <section id="painel" class="hidden">
+      <div class="welcome">
+        <div>
+          <h2 id="tituloPainel">Painel</h2>
+          <p id="nomeUsuario"></p>
+        </div>
+        <button class="logout" onclick="sair()">Sair</button>
+      </div>
+
+      <section id="areaAdmin" class="card hidden">
+        <h2>🛡️ Painel SUPER ADMIN</h2>
+        <p>Controle geral da Escola Virtual.</p>
+        <h3>Solicitações de cadastro</h3>
+        <div id="solicitacoes"></div>
+        <h3>Usuários cadastrados</h3>
+        <div id="usuarios"></div>
+      </section>
+
+      <section id="areaProfessor" class="card hidden">
+        <h2>📚 Painel dos Professores</h2>
+        <h3>Publicar conteúdo</h3>
+        <input id="tituloConteudo" placeholder="Título da atividade ou aula">
+        <select id="tipoConteudo">
+          <option value="Atividade">Atividade</option>
+          <option value="Prova">Prova</option>
+          <option value="Aviso">Aviso</option>
+          <option value="Aula">Aula</option>
+          <option value="Material">Material de estudo</option>
+        </select>
+        <textarea id="descricaoConteudo" placeholder="Descrição e orientações"></textarea>
+        <button onclick="publicar()">Publicar para os alunos</button>
+        <h3>Conteúdos publicados</h3>
+        <div id="conteudosProfessor"></div>
+      </section>
+
+      <section id="areaAluno" class="card hidden">
+        <h2>🎒 Painel do Aluno</h2>
+        <h3>Conteúdos disponíveis</h3>
+        <div id="conteudosAluno"></div>
+        <h3>Meu boletim</h3>
+        <div id="minhasNotas"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>Escola Virtual • Plataforma de aprendizagem</footer>
+  <script src="script.js"></script>
+</body>
+</html>
