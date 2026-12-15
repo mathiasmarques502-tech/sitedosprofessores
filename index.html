@@ -4,96 +4,350 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Escola Virtual</title>
+  <meta name="theme-color" content="#080d19">
+  <title>NEXUS — Future Intelligence</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <header>
-    <h1>🎓 Escola Virtual</h1>
-    <p>Uma escola conectada ao conhecimento.</p>
-  </header>
 
-  <main>
-    <section id="login" class="card">
-      <h2>Entrar na plataforma</h2>
-      <label>Seu perfil</label>
-      <select id="perfil">
-        <option value="aluno">Aluno</option>
-        <option value="professor">Professor</option>
-        <option value="admin">SUPER ADMIN</option>
-      </select>
+<div class="app">
 
-      <label>E-mail</label>
-      <input id="email" type="email" placeholder="seu@email.com">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">N</div>
+      <div>
+        <strong>NEXUS</strong>
+        <small>FUTURE INTELLIGENCE</small>
+      </div>
+    </div>
 
-      <label>Senha de acesso</label>
-      <input id="senha" type="password" placeholder="Digite sua senha">
+    <div class="workspace">
+      <span class="workspace-dot"></span>
+      WORKSPACE PRINCIPAL
+      <span class="arrow">⌄</span>
+    </div>
 
-      <button onclick="entrar()">Entrar</button>
-      <button class="secondary" onclick="mostrarCadastro()">Solicitar cadastro</button>
-      <p id="mensagem"></p>
-    </section>
+    <div class="menu-label">PLATAFORMA</div>
 
-    <section id="cadastro" class="card hidden">
-      <h2>Solicitar cadastro</h2>
-      <input id="nomeCadastro" placeholder="Nome completo">
-      <input id="emailCadastro" type="email" placeholder="E-mail">
-      <select id="perfilCadastro">
-        <option value="aluno">Aluno</option>
-        <option value="professor">Professor</option>
-      </select>
-      <input id="senhaCadastro" type="password" placeholder="Crie uma senha individual">
-      <button onclick="solicitarCadastro()">Enviar solicitação</button>
-      <button class="secondary" onclick="voltarLogin()">Voltar</button>
-      <p id="mensagemCadastro"></p>
-    </section>
+    <nav class="navigation">
+      <button class="nav-item active" data-page="overview">
+        <span>◫</span> Visão geral
+      </button>
+      <button class="nav-item" data-page="ideas">
+        <span>✧</span> Laboratório de ideias
+      </button>
+      <button class="nav-item" data-page="projects">
+        <span>◈</span> Projetos
+      </button>
+      <button class="nav-item" data-page="simulator">
+        <span>⌘</span> Simulador de cenários
+      </button>
+      <button class="nav-item" data-page="vault">
+        <span>▣</span> Cofre digital
+      </button>
+      <button class="nav-item" data-page="goals">
+        <span>◎</span> Objetivos
+      </button>
+      <button class="nav-item" data-page="reports">
+        <span>▥</span> Relatórios
+      </button>
+    </nav>
 
-    <section id="painel" class="hidden">
-      <div class="welcome">
+    <div class="menu-label">SISTEMA</div>
+
+    <nav class="navigation">
+      <button class="nav-item" data-page="notifications">
+        <span>♧</span> Notificações
+        <span class="notification-count" id="notificationCount">0</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <span>⚙</span> Configurações
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="system-status">
+        <span class="status-light"></span>
+        SISTEMA OPERACIONAL
+        <small>VERSÃO 1.0.0</small>
+      </div>
+      <div class="profile">
+        <div class="avatar">M</div>
         <div>
-          <h2 id="tituloPainel">Painel</h2>
-          <p id="nomeUsuario"></p>
+          <strong>Meu espaço</strong>
+          <small>Administrador local</small>
         </div>
-        <button class="logout" onclick="sair()">Sair</button>
+        <span>•••</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="top-left">
+        <button class="icon-button mobile-menu" id="menuToggle">☰</button>
+        <div class="breadcrumb">NEXUS <span>/</span> <strong id="breadcrumb">Visão geral</strong></div>
       </div>
 
-      <section id="areaAdmin" class="card hidden">
-        <h2>🛡️ Painel SUPER ADMIN</h2>
-        <p>Controle geral da Escola Virtual.</p>
-        <h3>Solicitações de cadastro</h3>
-        <div id="solicitacoes"></div>
-        <h3>Usuários cadastrados</h3>
-        <div id="usuarios"></div>
+      <div class="top-actions">
+        <div class="live-clock" id="clock">00:00:00</div>
+        <button class="icon-button" id="topNotification" title="Notificações">♧</button>
+        <div class="avatar small-avatar">M</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- VISÃO GERAL -->
+      <section class="page active" id="overview">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow"><span class="pulse"></span> INTELLIGENCE CENTER</div>
+            <h1>O futuro começa <span>aqui.</span></h1>
+            <p>Transforme pensamentos em possibilidades. Possibilidades em projetos.</p>
+          </div>
+          <button class="primary-button" data-action="new-idea">＋ Nova ideia</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>IDEIAS REGISTRADAS</span><span class="stat-icon">✧</span></div>
+            <strong id="totalIdeas">0</strong>
+            <small>Seu banco de criatividade</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>PROJETOS ATIVOS</span><span class="stat-icon">◈</span></div>
+            <strong id="totalProjects">0</strong>
+            <small>Projetos em andamento</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>OBJETIVOS</span><span class="stat-icon">◎</span></div>
+            <strong id="totalGoals">0</strong>
+            <small>Metas cadastradas</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>CENÁRIOS</span><span class="stat-icon">⌘</span></div>
+            <strong id="totalScenarios">0</strong>
+            <small>Simulações realizadas</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel main-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">SEU UNIVERSO</span>
+                <h2>Visão estratégica</h2>
+              </div>
+              <span class="live-badge">● AO VIVO</span>
+            </div>
+            <div class="chart-container">
+              <div class="chart-labels">
+                <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
+              </div>
+              <div class="chart" id="mainChart">
+                <div class="chart-line"></div>
+                <div class="chart-empty">Seus dados aparecerão aqui conforme você utilizar a plataforma.</div>
+              </div>
+            </div>
+            <div class="chart-legend"><span></span> Atividades registradas</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">ACESSO RÁPIDO</span>
+                <h2>Central de ações</h2>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <button data-action="new-idea"><span>✧</span><div><strong>Criar ideia</strong><small>Registrar pensamento</small></div><b>→</b></button>
+              <button data-action="new-project"><span>◈</span><div><strong>Novo projeto</strong><small>Começar uma iniciativa</small></div><b>→</b></button>
+              <button data-action="new-goal"><span>◎</span><div><strong>Criar objetivo</strong><small>Definir uma meta</small></div><b>→</b></button>
+              <button data-action="new-note"><span>▣</span><div><strong>Nova anotação</strong><small>Guardar informação</small></div><b>→</b></button>
+            </div>
+          </article>
+        </div>
+
+        <div class="bottom-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="eyebrow">MOVIMENTAÇÃO</span><h2>Atividade recente</h2></div>
+              <button class="text-button" data-goto="notifications">Ver tudo →</button>
+            </div>
+            <div id="recentActivity" class="activity-list">
+              <div class="empty-state">Nenhuma atividade registrada ainda.</div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><span class="eyebrow">EVOLUÇÃO</span><h2>Seus objetivos</h2></div>
+              <button class="text-button" data-goto="goals">Ver todos →</button>
+            </div>
+            <div id="goalPreview">
+              <div class="empty-state">Adicione objetivos para acompanhar sua evolução.</div>
+            </div>
+          </article>
+        </div>
       </section>
 
-      <section id="areaProfessor" class="card hidden">
-        <h2>📚 Painel dos Professores</h2>
-        <h3>Publicar conteúdo</h3>
-        <input id="tituloConteudo" placeholder="Título da atividade ou aula">
-        <select id="tipoConteudo">
-          <option value="Atividade">Atividade</option>
-          <option value="Prova">Prova</option>
-          <option value="Aviso">Aviso</option>
-          <option value="Aula">Aula</option>
-          <option value="Material">Material de estudo</option>
-        </select>
-        <textarea id="descricaoConteudo" placeholder="Descrição e orientações"></textarea>
-        <button onclick="publicar()">Publicar para os alunos</button>
-        <h3>Conteúdos publicados</h3>
-        <div id="conteudosProfessor"></div>
+      <!-- IDEIAS -->
+      <section class="page" id="ideas">
+        <div class="page-heading">
+          <div><div class="eyebrow">CREATIVITY LAB</div><h1>Laboratório de ideias</h1><p>O lugar onde novas possibilidades ganham forma.</p></div>
+          <button class="primary-button" data-action="new-idea">＋ Criar ideia</button>
+        </div>
+        <div class="toolbar">
+          <input id="ideaSearch" placeholder="Pesquisar ideias...">
+          <select id="ideaFilter">
+            <option value="all">Todas as categorias</option>
+            <option value="Tecnologia">Tecnologia</option>
+            <option value="Negócios">Negócios</option>
+            <option value="Criatividade">Criatividade</option>
+            <option value="Pessoal">Pessoal</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+        <div class="cards-grid" id="ideasList"></div>
       </section>
 
-      <section id="areaAluno" class="card hidden">
-        <h2>🎒 Painel do Aluno</h2>
-        <h3>Conteúdos disponíveis</h3>
-        <div id="conteudosAluno"></div>
-        <h3>Meu boletim</h3>
-        <div id="minhasNotas"></div>
+      <!-- PROJETOS -->
+      <section class="page" id="projects">
+        <div class="page-heading">
+          <div><div class="eyebrow">PROJECT MANAGEMENT</div><h1>Meus projetos</h1><p>Planeje, acompanhe e transforme suas iniciativas.</p></div>
+          <button class="primary-button" data-action="new-project">＋ Novo projeto</button>
+        </div>
+        <div class="cards-grid" id="projectsList"></div>
       </section>
-    </section>
+
+      <!-- SIMULADOR -->
+      <section class="page" id="simulator">
+        <div class="page-heading">
+          <div><div class="eyebrow">FUTURE LAB</div><h1>Simulador de cenários</h1><p>Compare possibilidades antes de tomar decisões.</p></div>
+        </div>
+        <article class="panel simulator-panel">
+          <div class="eyebrow">NOVA SIMULAÇÃO</div>
+          <h2>O que você deseja analisar?</h2>
+          <input id="scenarioName" placeholder="Ex.: Abrir uma empresa, criar um aplicativo...">
+          <textarea id="scenarioDescription" placeholder="Descreva a situação, os objetivos e os fatores importantes..."></textarea>
+          <div class="scenario-options">
+            <div><label>Investimento estimado</label><input id="scenarioInvestment" type="number" min="0" placeholder="R$ 0"></div>
+            <div><label>Prazo em meses</label><input id="scenarioTime" type="number" min="1" placeholder="12"></div>
+          </div>
+          <button class="primary-button" id="runSimulation">Executar análise →</button>
+          <div id="simulationResult"></div>
+          <p class="helper">As análises são organizadores de cenários hipotéticos, não previsões reais nem aconselhamento financeiro.</p>
+        </article>
+        <div class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">HISTÓRICO</span><h2>Simulações anteriores</h2></div></div>
+          <div id="scenariosList"></div>
+        </div>
+      </section>
+
+      <!-- COFRE -->
+      <section class="page" id="vault">
+        <div class="page-heading">
+          <div><div class="eyebrow">PERSONAL ARCHIVE</div><h1>Cofre digital</h1><p>Seu espaço para organizar pensamentos e informações.</p></div>
+          <button class="primary-button" data-action="new-note">＋ Nova anotação</button>
+        </div>
+        <div class="vault-warning">◈ Seus registros ficam armazenados neste navegador. Não utilize este cofre para senhas ou informações altamente confidenciais.</div>
+        <div class="cards-grid" id="notesList"></div>
+      </section>
+
+      <!-- OBJETIVOS -->
+      <section class="page" id="goals">
+        <div class="page-heading">
+          <div><div class="eyebrow">PERSONAL GROWTH</div><h1>Central de objetivos</h1><p>Transforme planos em conquistas mensuráveis.</p></div>
+          <button class="primary-button" data-action="new-goal">＋ Novo objetivo</button>
+        </div>
+        <div class="cards-grid" id="goalsList"></div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+      <section class="page" id="reports">
+        <div class="page-heading">
+          <div><div class="eyebrow">DATA INTELLIGENCE</div><h1>Relatórios</h1><p>Uma visão geral da sua atividade no NEXUS.</p></div>
+          <button class="secondary-button" id="exportData">↓ Exportar dados</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top">TOTAL DE REGISTROS</div><strong id="reportTotal">0</strong><small>Todos os módulos</small></article>
+          <article class="stat-card"><div class="stat-top">IDEIAS</div><strong id="reportIdeas">0</strong><small>Banco de criatividade</small></article>
+          <article class="stat-card"><div class="stat-top">PROJETOS</div><strong id="reportProjects">0</strong><small>Iniciativas cadastradas</small></article>
+          <article class="stat-card"><div class="stat-top">OBJETIVOS CONCLUÍDOS</div><strong id="reportCompleted">0</strong><small>Metas finalizadas</small></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h2>Seus dados</h2></div></div>
+          <div id="reportBars" class="report-bars"></div>
+        </article>
+      </section>
+
+      <!-- NOTIFICAÇÕES -->
+      <section class="page" id="notifications">
+        <div class="page-heading">
+          <div><div class="eyebrow">SYSTEM ALERTS</div><h1>Notificações</h1><p>Acompanhe os acontecimentos do seu espaço.</p></div>
+          <button class="secondary-button" id="clearNotifications">Limpar histórico</button>
+        </div>
+        <div class="panel" id="notificationsList"></div>
+      </section>
+
+      <!-- CONFIGURAÇÕES -->
+      <section class="page" id="settings">
+        <div class="page-heading">
+          <div><div class="eyebrow">SYSTEM PREFERENCES</div><h1>Configurações</h1><p>Personalize sua experiência.</p></div>
+        </div>
+        <div class="panel settings-panel">
+          <h2>Perfil do workspace</h2>
+          <label>Nome de exibição</label>
+          <input id="userName" value="Meu espaço">
+          <label>Descrição</label>
+          <input id="workspaceDescription" value="Meu centro de inteligência pessoal">
+          <button class="primary-button" id="saveSettings">Salvar configurações</button>
+          <hr>
+          <h2>Dados e armazenamento</h2>
+          <p>Faça uma cópia de segurança ou restaure os dados do NEXUS.</p>
+          <div class="settings-actions">
+            <button class="secondary-button" id="backupButton">Exportar backup JSON</button>
+            <button class="secondary-button" id="importButton">Importar backup JSON</button>
+            <input type="file" id="importFile" accept=".json" hidden>
+          </div>
+          <hr>
+          <h2>Zona de segurança</h2>
+          <p>A exclusão dos dados locais não pode ser desfeita sem backup.</p>
+          <button class="danger-button" id="resetData">Apagar todos os dados</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>NEXUS © 2026 — FUTURE INTELLIGENCE</span>
+        <span>DESIGNED FOR POSSIBILITIES <b>◆</b></span>
+      </footer>
+    </div>
   </main>
+</div>
 
-  <footer>Escola Virtual • Plataforma de aprendizagem</footer>
-  <script src="script.js"></script>
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><span class="eyebrow" id="modalEyebrow">NEXUS CREATOR</span><h2 id="modalTitle">Novo registro</h2></div>
+      <button class="icon-button" id="closeModal">✕</button>
+    </div>
+    <form id="recordForm">
+      <div id="modalFields"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" id="cancelModal">Cancelar</button>
+        <button type="submit" class="primary-button">Salvar registro →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
 </body>
 </html>
